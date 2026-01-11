@@ -1,0 +1,370 @@
+@using dersprogramolusturucu.Models
+@{
+    ViewData["Title"] = "Yeni Ders Açımı Ekle";
+    var aktifDonem = ViewBag.AktifDonem as AktifDonem;
+}
+
+<style>
+    /* Okunabilir renkler: yazı rengi değişmez, sadece hafif arka plan ve sol çerçeve */
+    .course-item { transition: background-color 0.15s ease; }
+    .course-item { display:flex; align-items:flex-start; gap:.5rem; }
+    .course-item .course-check { padding-top:.2rem; }
+    .course-item .form-check-input { position: static; margin: 0; }
+    .course-item .course-content { flex: 1 1 auto; min-width: 0; }
+    .course-item.course-opened {
+        background-color: #fdecea; /* light red */
+        border-left: 6px solid #dc3545; /* bootstrap danger */
+    }
+    .course-item.course-available {
+        background-color: #edf7ed; /* light green */
+        border-left: 6px solid #198754; /* bootstrap success */
+    }
+    /* Border utility */
+    .course-item { border: 1px solid rgba(0,0,0,.125); }
+    .course-item + .course-item { margin-top: .25rem; }
+    .course-item .form-check-label { display:block; margin: 0; }
+    .course-item .form-check-label small { display:block; }
+    .course-item strong { font-weight: 600; }
+    .course-item .badge { vertical-align: middle; }
+    .course-item label { cursor: pointer; }
+</style>
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4>Yeni Ders Açımı Ekle</h4>
+                        @if (aktifDonem != null)
+                        {
+                            <div class="badge bg-success fs-6">
+                                📅 @aktifDonem.Aciklama
+                            </div>
+                        }
+                    </div>
+                </div>
+                <div class="card-body">
+                    @if (ViewBag.Error != null)
+                    {
+                        <div class="alert alert-danger">
+                            @ViewBag.Error
+                        </div>
+                    }
+                    
+                    <form method="post" id="dersAcimiForm">
+                        <div class="mb-3">
+                            <label class="form-label">Dersler (Çoklu Seçim)</label>
+                            <div class="border rounded p-3" style="max-height: 300px; overflow-y: auto;">
+                                <div class="mb-2">
+                                    <button type="button" class="btn btn-sm btn-outline-primary me-2" onclick="selectAllCourses()">Tümünü Seç</button>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="clearAllCourses()">Tümünü Temizle</button>
+                                </div>
+                                @{
+                                    var dersler = (ViewBag.Dersler as List<Ders>) ?? new List<Ders>();
+                                    var bolumGruplari = dersler.GroupBy(d => d.Bolum?.Ad).OrderBy(g => g.Key);
+                                }
+                                @foreach (var bolumGrup in bolumGruplari)
+                                {
+                                    <div class="mb-3">
+                                        <h6 class="text-primary mb-2">@bolumGrup.Key</h6>
+                                        @foreach (var ders in bolumGrup.OrderBy(d => d.Ad).ThenBy(d => d.OgretimTuru))
+                                        {
+                                            <div class="course-item p-2 rounded" data-course-id="@ders.Id">
+                                                <div class="course-check">
+                                                    <input class="form-check-input course-checkbox" type="checkbox" name="DersIds" value="@ders.Id" id="ders_@ders.Id">
+                                                </div>
+                                                <div class="course-content">
+                                                    <label class="form-check-label" for="ders_@ders.Id">
+                                                        <strong>@ders.Ad</strong>
+                                                        <span class="badge @(ders.OgretimTuru == OgretimTuru.Normal ? "bg-info" : "bg-warning") ms-2">
+                                                            @(ders.OgretimTuru == OgretimTuru.Normal ? "NÖ" : "İÖ")
+                                                        </span>
+                                                        <small class="text-muted d-block">@ders.Kredi Kredi • @ders.TeorikSaat Saat/Hafta • @ders.OgrenciSayisi Öğrenci</small>
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                            <small class="form-text text-muted">İstediğiniz dersleri seçmek için kutucukları işaretleyin.</small>
+                        </div>
+
+                        <script>
+                            function selectAllCourses() {
+                                document.querySelectorAll('.course-checkbox').forEach(checkbox => {
+                                    checkbox.checked = true;
+                                });
+                            }
+
+                            function clearAllCourses() {
+                                document.querySelectorAll('.course-checkbox').forEach(checkbox => {
+                                    checkbox.checked = false;
+                                });
+                            }
+
+                            async function refreshAlreadyOpenedBadges() {
+                                @if (aktifDonem != null)
+                                {
+                                    <text>
+                                    try {
+                                        const res = await fetch(`/FakulteAdmin/GetZatenAcikDersIds`);
+                                        if (!res.ok) return;
+                                        const acikDersIds = await res.json();
+                                        
+                                        // Tüm course-item'ları sıfırla
+                                        document.querySelectorAll('.course-item').forEach(item => {
+                                            item.classList.remove('course-opened', 'course-available');
+                                            item.classList.add('course-available');
+                                        });
+                                        
+                                        // Açık olanları işaretle
+                                        acikDersIds.forEach(dersId => {
+                                            const checkbox = document.querySelector(`input[name="DersIds"][value="${dersId}"]`);
+                                            if (checkbox) {
+                                                const courseItem = checkbox.closest('.course-item');
+                                                if (courseItem) {
+                                                    courseItem.classList.remove('course-available');
+                                                    courseItem.classList.add('course-opened');
+                                                }
+                                            }
+                                        });
+                                    } catch (e) {
+                                        console.error('API error:', e);
+                                    }
+                                    </text>
+                                }
+                            }
+
+                            // Form validation
+                            document.querySelector('form').addEventListener('submit', function(e) {
+                                const checkedBoxes = document.querySelectorAll('.course-checkbox:checked');
+                                if (checkedBoxes.length === 0) {
+                                    e.preventDefault();
+                                    alert('En az bir ders seçmelisiniz!');
+                                }
+                            });
+                        </script>
+                        
+                        <div class="mb-3">
+                            <label class="form-label d-block">Öğretim Elemanı Seçimi</label>
+                            <div class="btn-group" role="group" aria-label="Fakülte seçimi">
+                                <input type="radio" class="btn-check" name="fakulteSecim" id="secimBulundugu" autocomplete="off" checked>
+                                <label class="btn btn-outline-primary" for="secimBulundugu">Bulunduğu Fakülte</label>
+
+                                <input type="radio" class="btn-check" name="fakulteSecim" id="secimTransfer" autocomplete="off">
+                                <label class="btn btn-outline-warning" for="secimTransfer">Transfer Edilecek Fakülte</label>
+                            </div>
+                        </div>
+
+                        <div id="localInstructorWrapper" class="mb-3">
+                            <label class="form-label d-block">Öğretim Elemanı (Bu Fakülte)</label>
+                            <div class="border rounded p-3" style="max-height: 300px; overflow-y: auto;">
+                                @{
+                                    var ogretimElemanlari = (ViewBag.OgretimElemanlari as List<OgretimElemani>) ?? new List<OgretimElemani>();
+                                    var hocaGruplari = ogretimElemanlari.GroupBy(o => o.Bolum?.Ad).OrderBy(g => g.Key);
+                                }
+                                @foreach (var hgrup in hocaGruplari)
+                                {
+                                    <div class="mb-3">
+                                        <h6 class="text-primary mb-2">@hgrup.Key</h6>
+                                        @foreach (var h in hgrup.OrderBy(x => x.AdSoyad))
+                                        {
+                                            <div class="form-check">
+                                                <input class="form-check-input local-instructor-radio" type="radio" name="OgretimElemaniLocal" value="@h.Id" id="hoca_@h.Id">
+                                                <label class="form-check-label" for="hoca_@h.Id">
+                                                    <strong>@h.AdSoyad</strong>
+                                                    <span class="badge bg-info ms-2">Bu Fakülte</span>
+                                                    <small class="text-muted d-block">@h.Bolum?.Ad</small>
+                                                </label>
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                            <small class="form-text text-muted">Bir öğretim elemanı seçin.</small>
+                        </div>
+
+                        <div id="transferInstructorWrapper" class="mb-3" style="display:none;">
+                            <div class="row g-2">
+                                <div class="col-md-4">
+                                    <label class="form-label">Fakülte</label>
+                                    <select id="TransferFakulteId" class="form-control">
+                                        <option value="">Fakülte Seçin</option>
+                                        @foreach (var f in (ViewBag.TumFakulteler as List<FakultE>) ?? new List<FakultE>())
+                                        {
+                                            <option value="@f.Id">@f.Ad</option>
+                                        }
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Bölüm</label>
+                                    <select id="TransferBolumId" class="form-control" disabled>
+                                        <option value="">Önce Fakülte Seçin</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Öğretim Elemanı (Transfer)</label>
+                                    <select id="OgretimElemaniIdTransfer" class="form-control" disabled>
+                                        <option value="">Önce Bölüm Seçin</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <small class="text-muted d-block mt-1">Transfer edilen öğretim elemanları 🔄 ile belirtilecektir.</small>
+                        </div>
+
+                        <!-- POST için ortak gizli alanlar -->
+                        <input type="hidden" name="OgretimElemaniId" id="OgretimElemaniIdHidden" />
+                        <input type="hidden" name="transferMi" id="TransferMiHidden" value="false" />
+
+                        @if (aktifDonem != null)
+                        {
+                            <div class="alert alert-info mb-3">
+                                <h6 class="mb-2">📅 Aktif Dönem Bilgisi</h6>
+                                <p class="mb-1"><strong>@aktifDonem.Aciklama</strong></p>
+                                <p class="mb-0 text-muted">
+                                    Başlangıç: @aktifDonem.BaslangicTarihi.ToString("dd.MM.yyyy")
+                                </p>
+                                <small class="text-muted">
+                                    Ders açımları otomatik olarak bu dönem için oluşturulacaktır.
+                                </small>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="alert alert-danger mb-3">
+                                <h6 class="mb-2">⚠️ Aktif Dönem Bulunamadı</h6>
+                                <p class="mb-0">Ders açabilmek için rektör tarafından aktif dönem başlatılması gerekiyor.</p>
+                            </div>
+                        }
+                        <div class="d-flex justify-content-between">
+                            <a href="@Url.Action("DersAcimlari")" class="btn btn-secondary">Geri Dön</a>
+                            <button type="submit" class="btn btn-primary">Ders Açımları Ekle</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        const form = document.getElementById('dersAcimiForm');
+        const secimBulundugu = document.getElementById('secimBulundugu');
+        const secimTransfer = document.getElementById('secimTransfer');
+        const localWrapper = document.getElementById('localInstructorWrapper');
+        const transferWrapper = document.getElementById('transferInstructorWrapper');
+        const localRadios = document.querySelectorAll('.local-instructor-radio');
+        const transferFakulte = document.getElementById('TransferFakulteId');
+        const transferBolum = document.getElementById('TransferBolumId');
+        const transferSelect = document.getElementById('OgretimElemaniIdTransfer');
+        const hiddenOgretimElemaniId = document.getElementById('OgretimElemaniIdHidden');
+        const hiddenTransferMi = document.getElementById('TransferMiHidden');
+
+        function setMode() {
+            if (secimTransfer.checked) {
+                localWrapper.style.display = 'none';
+                transferWrapper.style.display = '';
+                hiddenTransferMi.value = 'true';
+                // Clear hidden and local selection
+                hiddenOgretimElemaniId.value = '';
+                localRadios.forEach(r => r.checked = false);
+            } else {
+                transferWrapper.style.display = 'none';
+                localWrapper.style.display = '';
+                hiddenTransferMi.value = 'false';
+                // Clear transfer selections
+                transferFakulte.value = '';
+                transferBolum.innerHTML = '<option value="">Önce Fakülte Seçin</option>';
+                transferBolum.disabled = true;
+                transferSelect.innerHTML = '<option value="">Önce Bölüm Seçin</option>';
+                transferSelect.disabled = true;
+                const selectedLocal = document.querySelector('.local-instructor-radio:checked');
+                hiddenOgretimElemaniId.value = selectedLocal ? selectedLocal.value : '';
+            }
+        }
+
+        secimBulundugu.addEventListener('change', setMode);
+        secimTransfer.addEventListener('change', setMode);
+        document.addEventListener('change', function (e) {
+            if (e.target && e.target.classList.contains('local-instructor-radio')) {
+                if (!secimTransfer.checked) {
+                    hiddenOgretimElemaniId.value = e.target.value;
+                }
+            }
+        });
+
+        transferFakulte.addEventListener('change', async function () {
+            const fakulteId = this.value;
+            transferBolum.disabled = true;
+            transferSelect.disabled = true;
+            transferBolum.innerHTML = '<option value="">Yükleniyor...</option>';
+            transferSelect.innerHTML = '<option value="">Önce Bölüm Seçin</option>';
+            hiddenOgretimElemaniId.value = '';
+            if (!fakulteId) {
+                transferBolum.innerHTML = '<option value="">Önce Fakülte Seçin</option>';
+                return;
+            }
+            try {
+                const res = await fetch(`/FakulteAdmin/GetBolumler?fakulteId=${fakulteId}`);
+                const data = await res.json();
+                transferBolum.innerHTML = '<option value="">Bölüm Seçin</option>' +
+                    data.map(b => `<option value="${b.id}">${b.ad}</option>`).join('');
+                transferBolum.disabled = false;
+            } catch (e) {
+                alert('Bölümler yüklenirken hata oluştu.');
+                transferBolum.innerHTML = '<option value="">Hata</option>';
+            }
+        });
+
+        transferBolum.addEventListener('change', async function () {
+            const bolumId = this.value;
+            transferSelect.disabled = true;
+            transferSelect.innerHTML = '<option value="">Yükleniyor...</option>';
+            hiddenOgretimElemaniId.value = '';
+            if (!bolumId) {
+                transferSelect.innerHTML = '<option value="">Önce Bölüm Seçin</option>';
+                return;
+            }
+            try {
+                const res = await fetch(`/FakulteAdmin/GetOgretimElemanlariByBolum?bolumId=${bolumId}`);
+                const data = await res.json();
+                transferSelect.innerHTML = '<option value="">Öğretim Elemanı Seçin</option>' +
+                    data.map(o => `<option value="${o.id}">🔄 ${o.adSoyad} (${o.bolumAd})</option>`).join('');
+                transferSelect.disabled = false;
+            } catch (e) {
+                alert('Öğretim elemanları yüklenirken hata oluştu.');
+                transferSelect.innerHTML = '<option value="">Hata</option>';
+            }
+        });
+
+        transferSelect.addEventListener('change', function () {
+            if (secimTransfer.checked) {
+                hiddenOgretimElemaniId.value = this.value;
+            }
+        });
+
+        form.addEventListener('submit', function (e) {
+            // Kurs seçimi kontrolü mevcut (yukarıda). Ek olarak eğitmen kontrolü:
+            const anyCourse = document.querySelectorAll('.course-checkbox:checked').length > 0;
+            const instructorId = hiddenOgretimElemaniId.value;
+            if (!anyCourse) {
+                e.preventDefault();
+                alert('En az bir ders seçmelisiniz!');
+                return;
+            }
+            if (!instructorId) {
+                e.preventDefault();
+                alert('Lütfen bir öğretim elemanı seçin.');
+                return;
+            }
+        });
+
+        // Initial setup
+        setMode();
+        // initialize course colors via API
+        // initial load
+        refreshAlreadyOpenedBadges();
+    })();
+</script>

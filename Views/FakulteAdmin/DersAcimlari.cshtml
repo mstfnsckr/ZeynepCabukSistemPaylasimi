@@ -1,0 +1,164 @@
+@using dersprogramolusturucu.Models
+@model List<DersAcimi>
+@{
+    ViewData["Title"] = "Ders Açımları";
+    
+    // Ders açımlarını dönem ve yıla göre grupla
+    var groupedAcimlar = Model.GroupBy(a => new { a.DonemYil, a.Donem })
+                              .OrderByDescending(g => g.Key.DonemYil)
+                              .ThenByDescending(g => g.Key.Donem)
+                              .ToList();
+    
+    // Aktif dönem bilgisini al (ViewBag'den gelecek)
+    var aktifDonem = ViewBag.AktifDonem as dynamic;
+    bool aktifDonemVar = aktifDonem != null;
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Ders Açımları</h2>
+                <div>
+                    <a href="@Url.Action("Index")" class="btn btn-secondary me-2">Ana Sayfa</a>
+                    <form method="post" action="@Url.Action("Logout")" class="d-inline">
+                        <button type="submit" class="btn btn-outline-danger">Çıkış Yap</button>
+                    </form>
+                </div>
+            </div>
+
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show">
+                    @TempData["Success"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Ders Açımları</h5>
+                    <a href="@Url.Action("DersAcimiEkle")" class="btn btn-primary">Yeni Ders Açımı Ekle</a>
+                </div>
+                <div class="card-body">
+                    @if (Model.Any())
+                    {
+                        @foreach (var group in groupedAcimlar)
+                        {
+                            var donemAdi = group.Key.Donem == Donem.Guz ? "Güz" : "Bahar";
+                            var donemBaslik = $"{group.Key.DonemYil} {donemAdi}";
+                            var isAktifDonem = aktifDonemVar && 
+                                             aktifDonem.DonemYil == group.Key.DonemYil && 
+                                             aktifDonem.Donem == group.Key.Donem;
+                            var collapseId = $"collapse{group.Key.DonemYil}{(int)group.Key.Donem}";
+                            
+                            <div class="mb-3">
+                                <div class="card @(isAktifDonem ? "border-primary" : "border-secondary")">
+                                    <div class="card-header @(isAktifDonem ? "bg-primary text-white" : "bg-light")" 
+                                         style="cursor: pointer;" 
+                                         data-bs-toggle="collapse" 
+                                         data-bs-target="#@collapseId">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <h6 class="mb-0">
+                                                <i class="fas fa-folder me-2"></i>
+                                                @donemBaslik 
+                                                @if (isAktifDonem)
+                                                {
+                                                    <span class="badge bg-warning text-dark ms-2">Aktif Dönem</span>
+                                                }
+                                                <span class="badge @(isAktifDonem ? "bg-light text-primary" : "bg-secondary") ms-2">
+                                                    @group.Count() ders açımı
+                                                </span>
+                                            </h6>
+                                            <i class="fas fa-chevron-down"></i>
+                                        </div>
+                                    </div>
+                                    <div id="@collapseId" class="collapse @(isAktifDonem ? "show" : "")">
+                                        <div class="card-body p-0">
+                                            <div class="table-responsive">
+                                                <table class="table table-striped mb-0">
+                                                    <thead class="table-light">
+                                                        <tr>
+                                                            <th>ID</th>
+                                                            <th>Ders</th>
+                                                            <th>Öğretim Elemanı</th>
+                                                            <th>Transfer</th>
+                                                            <th>İşlemler</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (var acim in group.OrderBy(a => a.Ders?.Ad))
+                                                        {
+                                                            <tr>
+                                                                <td>@acim.Id</td>
+                                                                <td>
+                                                                    <strong>@acim.Ders?.Ad</strong>
+                                                                    <br>
+                                                                    <small class="text-muted">
+                                                                        @(acim.Ders?.SinifSeviyesi). Sınıf - 
+                                                                        @(acim.Ders?.OgretimTuru == OgretimTuru.Normal ? "NÖ" : "İÖ")
+                                                                    </small>
+                                                                </td>
+                                                                <td>
+                                                                    @acim.OgretimElemani?.AdSoyad
+                                                                    @if (acim.TransferEdildi)
+                                                                    {
+                                                                        <br>
+                                                                        <small class="text-warning">
+                                                                            <i class="fas fa-exchange-alt"></i> 
+                                                                            @acim.AsalFakulte?.Ad
+                                                                        </small>
+                                                                    }
+                                                                </td>
+                                                                <td>
+                                                                    @if (acim.TransferEdildi)
+                                                                    {
+                                                                        <span class="badge bg-warning text-dark">
+                                                                            <i class="fas fa-exchange-alt"></i> Transfer
+                                                                        </span>
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <span class="badge bg-info">
+                                                                            <i class="fas fa-user"></i> Yerli
+                                                                        </span>
+                                                                    }
+                                                                </td>
+                                                                <td>
+                                                                    @if (isAktifDonem)
+                                                                    {
+                                                                        <form method="post" action="@Url.Action("DersAcimiSil", new { id = acim.Id })" 
+                                                                              class="d-inline" onsubmit="return confirm('Bu ders açımını silmek istediğinizden emin misiniz?')">
+                                                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                                                <i class="fas fa-trash"></i>
+                                                                            </button>
+                                                                        </form>
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <span class="text-muted">Silinemez</span>
+                                                                    }
+                                                                </td>
+                                                            </tr>
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-center py-4">
+                            <p class="text-muted">Henüz ders açımı eklenmemiş.</p>
+                            <a href="@Url.Action("DersAcimiEkle")" class="btn btn-primary">İlk Ders Açımını Ekle</a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

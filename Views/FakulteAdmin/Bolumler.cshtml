@@ -1,0 +1,180 @@
+@using dersprogramolusturucu.Models
+@model List<Bolum>
+@{
+    ViewData["Title"] = "Bölümler";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Bölüm Yönetimi</h2>
+        <div>
+            <a href="@Url.Action("Index")" class="btn btn-secondary me-2">Ana Sayfaya Dön</a>
+            <a href="@Url.Action("PasifBolumler")" class="btn btn-outline-secondary me-2">Pasif Bölümler</a>
+            <a href="@Url.Action("BolumEkle")" class="btn btn-primary">Yeni Bölüm Ekle</a>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["Warning"] != null)
+    {
+        <div class="alert alert-warning alert-dismissible fade show">
+            @TempData["Warning"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card">
+        <div class="card-body">
+            @if (Model != null && Model.Any())
+            {
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Bölüm Adı</th>
+                            <th>İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.Ad</td>
+                                <td>
+                                    <button class="btn btn-danger btn-sm" onclick="showBolumDeleteModal(@item.Id, '@item.Ad')">Sil</button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <div class="alert alert-info">Henüz bölüm eklenmemiş.</div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Delete Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title">Bölüm Silme İşlemi</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body pt-2">
+                <p class="text-muted mb-4">Seçilen Bölüm: <strong id="bolumAd" class="text-dark"></strong></p>
+                
+                <div id="loadingState" class="text-center py-3">
+                    <div class="spinner-border text-primary" role="status"></div>
+                    <p class="mt-2 small text-muted">Veri durumu kontrol ediliyor...</p>
+                </div>
+
+                <div id="noDataState" class="d-none text-center py-2">
+                    <div class="mb-3 text-success display-4" style="font-size: 3rem;">✓</div>
+                    <p class="fw-bold mb-1">Bu bölüme ait veri yok.</p>
+                    <p class="text-muted small">Rahatlıkla silebilirsiniz.</p>
+                </div>
+
+                <div id="hasDataState" class="d-none">
+                    <div class="alert alert-warning">
+                        <strong>Dikkat!</strong> Bu bölüme ait veri var.
+                    </div>
+
+                    <div class="p-3 bg-light rounded border border-danger bg-opacity-10">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="silIliskiliVerilerCheck">
+                            <label class="form-check-label fw-bold text-danger" for="silIliskiliVerilerCheck">
+                                Bölümü ve TÜM verilerini kalıcı olarak sil
+                            </label>
+                        </div>
+                        <div class="mt-2 small text-muted ps-4">
+                            İşaretlemezseniz bölüm silinmez, sadece <strong>Pasif</strong> duruma alınır.
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                <button type="button" class="btn btn-primary" id="btnIslem" onclick="submitBolumDelete()" disabled>İşlemi Uygula</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let deleteId = 0;
+
+    function showBolumDeleteModal(id, ad) {
+        deleteId = id;
+        document.getElementById('bolumAd').innerText = ad;
+        
+        // UI Sıfırla
+        document.getElementById('loadingState').classList.remove('d-none');
+        document.getElementById('noDataState').classList.add('d-none');
+        document.getElementById('hasDataState').classList.add('d-none');
+        document.getElementById('silIliskiliVerilerCheck').checked = false;
+        document.getElementById('btnIslem').disabled = true;
+        document.getElementById('btnIslem').textContent = "İşlemi Uygula";
+        document.getElementById('btnIslem').className = "btn btn-primary";
+        
+        var modal = new bootstrap.Modal(document.getElementById('deleteModal'));
+        modal.show();
+
+        fetch('@Url.Action("GetBolumSilmeDurumu")?id=' + id)
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById('loadingState').classList.add('d-none');
+                document.getElementById('btnIslem').disabled = false;
+                
+                if (data.hasData) {
+                    document.getElementById('hasDataState').classList.remove('d-none');
+                } else {
+                    document.getElementById('noDataState').classList.remove('d-none');
+                    document.getElementById('btnIslem').textContent = "Sil";
+                    document.getElementById('btnIslem').className = "btn btn-danger";
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                alert("Veri durumu kontrol edilirken bir hata oluştu.");
+            });
+    }
+
+    function submitBolumDelete() {
+        var silIliskili = document.getElementById('silIliskiliVerilerCheck').checked;
+        
+        var form = document.createElement('form');
+        form.method = 'post';
+        form.action = '@Url.Action("BolumSil")';
+        
+        var inputId = document.createElement('input');
+        inputId.type = 'hidden';
+        inputId.name = 'id';
+        inputId.value = deleteId;
+        
+        var inputSil = document.createElement('input');
+        inputSil.type = 'hidden';
+        inputSil.name = 'silIliskiliVeriler';
+        inputSil.value = silIliskili;
+        
+        form.appendChild(inputId);
+        form.appendChild(inputSil);
+        document.body.appendChild(form);
+        form.submit();
+    }
+</script>

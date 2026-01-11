@@ -1,0 +1,31 @@
+@using dersprogramolusturucu.Models
+@model FakultE
+@{
+    ViewData["Title"] = "Fakülte Güncelle";
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4>Fakülte Güncelle</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        <input type="hidden" name="Id" value="@Model.Id" />
+                        <div class="mb-3">
+                            <label for="Ad" class="form-label">Fakülte Adı</label>
+                            <input type="text" class="form-control" id="Ad" name="Ad" value="@Model.Ad" required>
+                            <span asp-validation-for="Ad" class="text-danger"></span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <a href="@Url.Action("Index")" class="btn btn-secondary">Geri Dön</a>
+                            <button type="submit" class="btn btn-primary">Güncelle</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

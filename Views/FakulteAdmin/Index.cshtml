@@ -1,0 +1,105 @@
+@using dersprogramolusturucu.Models
+@model FakultE
+@{
+    ViewData["Title"] = "Fakülte Admin Paneli";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>@ViewBag.FakulteName - Yönetim Paneli</h2>
+                <form method="post" action="@Url.Action("Logout")" class="d-inline">
+                    <button type="submit" class="btn btn-outline-danger">Çıkış Yap</button>
+                </form>
+            </div>
+
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show">
+                    @TempData["Success"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-building fa-3x text-primary mb-3"></i>
+                            <h5 class="card-title">Blok Yönetimi</h5>
+                            <p class="card-text">Fakülte bloklarını yönetin</p>
+                            <a href="@Url.Action("Bloklar")" class="btn btn-primary">Blokları Yönet</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-door-open fa-3x text-success mb-3"></i>
+                            <h5 class="card-title">Derslik Yönetimi</h5>
+                            <p class="card-text">Derslikleri ve özelliklerini yönetin</p>
+                            <a href="@Url.Action("Derslikler")" class="btn btn-success">Derslikleri Yönet</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-graduation-cap fa-3x text-info mb-3"></i>
+                            <h5 class="card-title">Bölüm Yönetimi</h5>
+                            <p class="card-text">Fakülte bölümlerini yönetin</p>
+                            <a href="@Url.Action("Bolumler")" class="btn btn-info">Bölümleri Yönet</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-chalkboard-teacher fa-3x text-warning mb-3"></i>
+                            <h5 class="card-title">Öğretim Elemanları</h5>
+                            <p class="card-text">Öğretim elemanlarını yönetin</p>
+                            <a href="@Url.Action("OgretimElemanlari")" class="btn btn-warning">Öğretim Elemanları</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-book fa-3x text-danger mb-3"></i>
+                            <h5 class="card-title">Ders Yönetimi</h5>
+                            <p class="card-text">Dersleri yönetin</p>
+                            <a href="@Url.Action("Dersler")" class="btn btn-danger">Dersleri Yönet</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-calendar-alt fa-3x text-secondary mb-3"></i>
+                            <h5 class="card-title">Ders Açımları</h5>
+                            <p class="card-text">Ders açımlarını yönetin</p>
+                            <a href="@Url.Action("DersAcimlari")" class="btn btn-secondary">Ders Açımları</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-12 mb-4">
+                    <div class="card">
+                        <div class="card-body text-center">
+                            <i class="fas fa-users fa-3x text-dark mb-3"></i>
+                            <h5 class="card-title">Bölüm Adminleri</h5>
+                            <p class="card-text">Bölüm adminlerini yönetin</p>
+                            <a href="@Url.Action("BolumAdminleri")" class="btn btn-dark">Bölüm Adminleri</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

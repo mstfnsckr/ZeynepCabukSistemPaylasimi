@@ -1,0 +1,96 @@
+@model IEnumerable<dersprogramolusturucu.Models.DersAcimi>
+@using dersprogramolusturucu.Models
+@{
+    ViewData["Title"] = "Ders Seçimi";
+    var aktifDonem = ViewBag.AktifDonem as AktifDonem;
+    var ogretimElemaniId = (int)ViewBag.OgretimElemaniId;
+    var ogretimElemaniAdi = ViewBag.OgretimElemaniAdi as string;
+    var bolumAdi = ViewBag.BolumAdi as string;
+    var tahsisler = ViewBag.TahsisSayilari as Dictionary<int, int> ?? new Dictionary<int, int>();
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3>@ogretimElemaniAdi - Ders Seçimi</h3>
+            <div class="d-flex align-items-center gap-3">
+                <p class="text-muted mb-0">@bolumAdi</p>
+                @if (aktifDonem != null)
+                {
+                    <span class="badge bg-success">📅 @aktifDonem.Aciklama</span>
+                }
+            </div>
+        </div>
+        <form method="post" action="@Url.Action("Logout")" class="d-inline">
+            <button type="submit" class="btn btn-outline-danger">Çıkış Yap</button>
+        </form>
+    </div>
+
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="@Url.Action("Teachers", new { bolumId = ViewBag.BolumId })">Öğretim Elemanları</a></li>
+            <li class="breadcrumb-item active" aria-current="page">@ogretimElemaniAdi - Dersler</li>
+        </ol>
+    </nav>
+    
+    @if (aktifDonem != null)
+    {
+        <div class="alert alert-info mb-4">
+            <h6 class="mb-2">📅 Aktif Dönem Bilgisi</h6>
+            <p class="mb-1"><strong>@aktifDonem.Aciklama</strong></p>
+            <p class="mb-0 text-muted">
+                Başlangıç: @aktifDonem.BaslangicTarihi.ToString("dd.MM.yyyy")
+            </p>
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> Bu öğretim elemanı için aktif dönemde tanımlı ders açımı bulunamadı.
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            @foreach (var acim in Model)
+            {
+                var toplam = acim.Ders!.TeorikSaat;
+                var ayrilan = tahsisler.ContainsKey(acim.Id) ? tahsisler[acim.Id] : 0;
+                var kalan = Math.Max(0, toplam - ayrilan);
+                var tamamlandi = kalan == 0;
+
+                <div class="col-md-6 col-lg-4 mb-3">
+                    <div class="card h-100 @(tamamlandi ? "border-success" : "")">
+                        <div class="card-body">
+                            <h5 class="card-title">@acim.Ders!.Ad</h5>
+                            <p class="card-text">
+                                <strong>Sınıf:</strong> @(acim.Ders!.SinifSeviyesi == SinifSeviyesi.YL ? "YL" : (acim.Ders!.SinifSeviyesi == SinifSeviyesi.DR ? "DR" : $"{(int)acim.Ders!.SinifSeviyesi}. sınıf"))<br>
+                                <strong>Öğretim:</strong> @((acim.Ders!.SinifSeviyesi == SinifSeviyesi.YL || acim.Ders!.SinifSeviyesi == SinifSeviyesi.DR) ? "-" : (acim.Ders!.OgretimTuru == OgretimTuru.Normal ? "Normal Öğretim" : "İkinci Öğretim"))<br>
+                                <strong>Öğrenci Sayısı:</strong> @acim.Ders!.OgrenciSayisi<br>
+                                <strong>Haftalık Saat:</strong> @ayrilan/@toplam
+                                @if (tamamlandi)
+                                {
+                                    <span class="badge bg-success ms-2">Tamamlandı</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning ms-2">@kalan saat kaldı</span>
+                                }
+                            </p>
+                        </div>
+                        <div class="card-footer">
+                            <a class="btn btn-primary w-100" href="@Url.Action("Plan", new { dersAcimiId = acim.Id })">
+                                Planla
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    <a class="btn btn-secondary mt-3" href="@Url.Action("Teachers", new { bolumId = ViewBag.BolumId })">
+        <i class="fas fa-arrow-left"></i> Geri
+    </a>
+</div>

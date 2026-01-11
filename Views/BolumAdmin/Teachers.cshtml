@@ -1,0 +1,313 @@
+@model IEnumerable<dersprogramolusturucu.Models.OgretimElemani>
+@using dersprogramolusturucu.Models
+@{
+    ViewData["Title"] = "Öğretim Elemanı Seçimi";
+    var aktifDonem = ViewBag.AktifDonem as AktifDonem;
+    var bolumAdi = ViewBag.BolumAdi as string;
+    var fakulteAdi = ViewBag.FakulteAdi as string;
+    var bolumId = (int)ViewBag.BolumId;
+    var transferIds = ViewBag.TransferOgretimElemanIds as HashSet<int>;
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3>@bolumAdi - Öğretim Elemanı Seçimi</h3>
+            <div class="d-flex align-items-center gap-3">
+                <p class="text-muted mb-0">@fakulteAdi</p>
+                @if (aktifDonem != null)
+                {
+                    <span class="badge bg-success">📅 @aktifDonem.Aciklama</span>
+                }
+            </div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <button type="button" class="btn btn-outline-primary" onclick="showDepartmentScheduleModal()">
+                <i class="fas fa-calendar-alt"></i> Genel Program
+            </button>
+            <form method="post" action="@Url.Action("Logout")" class="d-inline">
+                <button type="submit" class="btn btn-outline-danger">Çıkış Yap</button>
+            </form>
+        </div>
+    </div>
+
+    @if (aktifDonem != null)
+    {
+        <div class="alert alert-info mb-4">
+            <h6 class="mb-2">📅 Aktif Dönem Bilgisi</h6>
+            <p class="mb-1"><strong>@aktifDonem.Aciklama</strong></p>
+            <p class="mb-1 text-muted">
+                Başlangıç: @aktifDonem.BaslangicTarihi.ToString("dd.MM.yyyy")
+            </p>
+            <p class="mb-0"><small class="text-info">ℹ️ Sadece bu dönemde ders açımı olan öğretim elemanları gösteriliyor.</small></p>
+        </div>
+
+        <div class="card mb-4 border-warning">
+            <div class="card-header bg-warning bg-opacity-10">
+                <h6 class="mb-0 text-warning-emphasis">
+                    <i class="fas fa-copy"></i> Hızlı Program Oluşturma
+                </h6>
+            </div>
+            <div class="card-body">
+                <p class="mb-3">Geçmiş dönemlerden ders programını kopyalayarak hızlıca yeni program oluşturabilirsiniz.</p>
+                <button class="btn btn-warning" onclick="showPreviousSemesterModal()">
+                    <i class="fas fa-history"></i> Geçmiş Dönem Programını Getir
+                </button>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-danger mb-4">
+            <h6 class="mb-2">⚠️ Aktif Dönem Bulunamadı</h6>
+            <p class="mb-0">Program oluşturabilmek için rektör tarafından aktif dönem başlatılması gerekiyor.</p>
+        </div>
+    }
+
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> Bu bölüm için aktif dönemde ders açımı olan öğretim elemanı bulunamadı.
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            @foreach (var hoca in Model)
+            {
+                <div class="col-md-6 col-lg-4 mb-3">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title d-flex align-items-center justify-content-between">
+                                <span>@hoca.AdSoyad</span>
+                                @if (transferIds != null && transferIds.Contains(hoca.Id))
+                                {
+                                    <span class="badge bg-warning text-dark" title="Transfer öğretim elemanı">Transfer</span>
+                                }
+                            </h5>
+                            <p class="card-text text-muted">
+                                @(transferIds != null && transferIds.Contains(hoca.Id) ? "Transfer Öğretim Elemanı" : "Öğretim Elemanı")
+                            </p>
+                        </div>
+                        <div class="card-footer">
+                            <a href="@Url.Action("Courses", new { ogretimElemaniId = hoca.Id })" class="btn btn-primary">Derslerini Görüntüle</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<!-- Modal for Previous Semester Selection -->
+<div class="modal fade" id="previousSemesterModal" tabindex="-1" aria-labelledby="previousSemesterModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="previousSemesterModalLabel">
+                    <i class="fas fa-history"></i> Geçmiş Dönem Programını Kopyala
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i>
+                    <strong>Bu işlem:</strong>
+                    <ul class="mb-0 mt-2">
+                        <li>Seçilen dönemdeki ders programını mevcut döneme kopyalar</li>
+                        <li>Değişen öğretim elemanlarını otomatik günceller</li>
+                        <li>Mevcut programdaki kayıtları siler ve yenilerini oluşturur</li>
+                    </ul>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">Kopyalanacak Dönem Seçin:</label>
+                    <select class="form-select" id="previousSemesterSelect">
+                        <option value="">Dönem seçin...</option>
+                    </select>
+                </div>
+                
+                <div id="semesterDetails" class="d-none">
+                    <div class="card">
+                        <div class="card-header">
+                            <h6 class="mb-0">Seçilen Dönem Detayları</h6>
+                        </div>
+                        <div class="card-body">
+                            <div id="semesterInfo"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                <button type="button" class="btn btn-warning" id="copyScheduleBtn" disabled onclick="copyPreviousSchedule()">
+                    <i class="fas fa-copy"></i> Programı Kopyala
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function showPreviousSemesterModal() {
+    // Load previous semesters
+    fetch(`/BolumAdmin/GetPreviousSemesters?bolumId=@bolumId`)
+        .then(r => r.json())
+        .then(semesters => {
+            const select = document.getElementById('previousSemesterSelect');
+            select.innerHTML = '<option value="">Dönem seçin...</option>';
+            
+            semesters.forEach(semester => {
+                const option = document.createElement('option');
+                option.value = JSON.stringify({
+                    yil: semester.yil,
+                    donem: semester.donem,
+                    aciklama: semester.aciklama
+                });
+                option.textContent = semester.aciklama;
+                select.appendChild(option);
+            });
+            
+            const modal = new bootstrap.Modal(document.getElementById('previousSemesterModal'));
+            modal.show();
+        })
+        .catch(err => {
+            alert('Geçmiş dönemler yüklenemedi: ' + err.message);
+        });
+}
+
+document.getElementById('previousSemesterSelect').addEventListener('change', function() {
+    const selectedValue = this.value;
+    const copyBtn = document.getElementById('copyScheduleBtn');
+    const detailsDiv = document.getElementById('semesterDetails');
+    const infoDiv = document.getElementById('semesterInfo');
+    
+    if (selectedValue) {
+        const semester = JSON.parse(selectedValue);
+        copyBtn.disabled = false;
+        
+        // Load semester details
+        fetch(`/BolumAdmin/GetSemesterScheduleDetails?bolumId=@bolumId&yil=${semester.yil}&donem=${semester.donem}`)
+            .then(r => r.json())
+            .then(details => {
+                infoDiv.innerHTML = `
+                    <p><strong>Dönem:</strong> ${semester.aciklama}</p>
+                    <p><strong>Toplam Ders:</strong> ${details.toplamDers}</p>
+                    <p><strong>Programlanmış Ders:</strong> ${details.programlanmisDers}</p>
+                    <p><strong>Öğretim Elemanı:</strong> ${details.ogretimElemaniSayisi}</p>
+                    ${details.degisiklikler.length > 0 ? `
+                        <div class="alert alert-warning mt-3">
+                            <strong>Dikkat:</strong> Aşağıdaki değişiklikler tespit edildi:
+                            <ul class="mb-0 mt-2">
+                                ${details.degisiklikler.map(d => `<li>${d}</li>`).join('')}
+                            </ul>
+                        </div>
+                    ` : ''}
+                `;
+                detailsDiv.classList.remove('d-none');
+            });
+    } else {
+        copyBtn.disabled = true;
+        detailsDiv.classList.add('d-none');
+    }
+});
+
+function copyPreviousSchedule() {
+    const selectedValue = document.getElementById('previousSemesterSelect').value;
+    if (!selectedValue) return;
+    
+    const semester = JSON.parse(selectedValue);
+    const copyBtn = document.getElementById('copyScheduleBtn');
+    
+    if (!confirm(`${semester.aciklama} dönemindeki ders programını mevcut döneme kopyalamak istediğinizden emin misiniz?\n\nBu işlem mevcut programdaki tüm kayıtları silecek ve yenilerini oluşturacaktır.`)) {
+        return;
+    }
+    
+    copyBtn.disabled = true;
+    copyBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Kopyalanıyor...';
+    
+    fetch('/BolumAdmin/CopyPreviousSchedule', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            bolumId: @bolumId,
+            kaynak: {
+                yil: semester.yil,
+                donem: semester.donem
+            }
+        })
+    })
+    .then(r => r.json())
+    .then(result => {
+        if (result.success) {
+            let message = `Program başarıyla kopyalandı!\n\nKopyalanan: ${result.kopyalananSayi} ders\nGüncellenen: ${result.guncellenenSayi} öğretim elemanı`;
+            
+            if (result.cakismalar && result.cakismalar.length > 0) {
+                message += `\n\n⚠️ ÇAKIŞMA NEDENİYLE KOPYALANAMAYAN DERSLER:\n${result.cakismalar.join('\n')}`;
+            }
+            
+            alert(message);
+            location.reload(); // Sayfayı yenile
+        } else {
+            alert('Hata: ' + result.message);
+        }
+    })
+    .catch(err => {
+        alert('Kopyalama işlemi başarısız: ' + err.message);
+    })
+    .finally(() => {
+        copyBtn.disabled = false;
+        copyBtn.innerHTML = '<i class="fas fa-copy"></i> Programı Kopyala';
+    });
+}
+</script>
+
+<!-- Modal for Department Schedule -->
+<div class="modal fade" id="departmentScheduleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header bg-light">
+                <h5 class="modal-title">
+                    <i class="fas fa-calendar-alt text-primary"></i> @bolumAdi - Genel Ders Programı
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="departmentScheduleContent">
+                <div class="text-center py-5">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Yükleniyor...</span>
+                    </div>
+                    <p class="mt-2 text-muted">Program yükleniyor...</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function showDepartmentScheduleModal() {
+    const modal = new bootstrap.Modal(document.getElementById('departmentScheduleModal'));
+    modal.show();
+    
+    const contentDiv = document.getElementById('departmentScheduleContent');
+    
+    fetch(`/BolumAdmin/GetDepartmentSchedulePartial?bolumId=@bolumId`)
+        .then(response => {
+            if (!response.ok) throw new Error('Program yüklenirken hata oluştu');
+            return response.text();
+        })
+        .then(html => {
+            contentDiv.innerHTML = html;
+        })
+        .catch(err => {
+            contentDiv.innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle"></i> ${err.message}
+                </div>`;
+        });
+}
+</script>

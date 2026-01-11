@@ -1,0 +1,88 @@
+@using dersprogramolusturucu.Models
+@model IEnumerable<ProgramKaydi>
+
+@{
+    var zamanDilimleri = Model.Select(p => p.ZamanDilim).DistinctBy(z => z.Baslangic).OrderBy(z => z.Baslangic).ToList();
+    var gunler = new[] { DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday };
+    var gunIsimleri = new[] { "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma" };
+}
+
+<div class="table-responsive">
+    <table class="table table-bordered table-sm text-center table-hover">
+        <thead class="table-light">
+            <tr>
+                <th style="width: 100px;">Saat</th>
+                @foreach (var gun in gunIsimleri)
+                {
+                    <th>@gun</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @if (!zamanDilimleri.Any())
+            {
+                <tr>
+                    <td colspan="6" class="text-center py-4 text-muted">
+                        <i class="fas fa-info-circle"></i> Henüz programa eklenmiş ders bulunmamaktadır.
+                    </td>
+                </tr>
+            }
+            else
+            {
+                foreach (var zaman in zamanDilimleri)
+                {
+                    <tr>
+                        <td class="align-middle fw-bold bg-light">@zaman.Baslangic.ToString("HH:mm")</td>
+                        @for (int i = 0; i < 5; i++)
+                        {
+                            var gun = gunler[i];
+                            var dersler = Model.Where(p => p.ZamanDilim.Gun == gun && p.ZamanDilim.Baslangic == zaman.Baslangic).ToList();
+                            
+                            <td class="align-middle p-1">
+                                @if (dersler.Any())
+                                {
+                                    <div class="d-flex flex-column gap-1">
+                                        @foreach (var kayit in dersler)
+                                        {
+                                            <div class="card border-0 shadow-sm mb-1" style="font-size: 0.85rem;">
+                                                <div class="card-body p-2 bg-opacity-10 @(kayit.DersAcimi.Ders.Secmeli ? "bg-primary" : "bg-warning") rounded border">
+                                                    <div class="fw-bold text-truncate" title="@kayit.DersAcimi.Ders.Ad">
+                                                        @kayit.DersAcimi.Ders.Ad
+                                                    </div>
+                                                    <div class="small text-muted text-truncate">
+                                                        @kayit.DersAcimi.OgretimElemani.AdSoyad
+                                                    </div>
+                                                    <div class="small text-dark" style="font-size: 0.75rem;">
+                                                        @(kayit.DersAcimi.Ders.SinifSeviyesi == SinifSeviyesi.YL ? "YL" : (kayit.DersAcimi.Ders.SinifSeviyesi == SinifSeviyesi.DR ? "DR" : $"{(int)kayit.DersAcimi.Ders.SinifSeviyesi}. Sınıf")) 
+                                                        @((kayit.DersAcimi.Ders.SinifSeviyesi != SinifSeviyesi.YL && kayit.DersAcimi.Ders.SinifSeviyesi != SinifSeviyesi.DR) ? (kayit.DersAcimi.Ders.OgretimTuru == OgretimTuru.Normal ? "NÖ" : "İÖ") : "")
+                                                    </div>
+                                                    <div class="d-flex flex-wrap gap-1 mt-1">
+                                                        <span class="badge bg-secondary" style="font-size:0.6rem">
+                                                            <i class="fas fa-door-open"></i> @kayit.Derslik.Ad
+                                                        </span>
+                                                        <span class="badge @(kayit.DersAcimi.Ders.Secmeli ? "bg-warning text-dark" : "bg-info text-dark")" style="font-size:0.6rem">
+                                                            @(kayit.DersAcimi.Ders.Secmeli ? "Seçmeli" : "Zorunlu")
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                            </td>
+                        }
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+
+<div class="mt-3">
+    <small class="text-muted">
+        <i class="fas fa-info-circle"></i> 
+        <span class="badge bg-primary bg-opacity-10 text-dark border">Mavi</span> kutular Seçmeli, 
+        <span class="badge bg-warning bg-opacity-10 text-dark border">Sarı</span> kutular Zorunlu dersleri gösterir.
+        Aynı saatte birden fazla ders varsa alt alta listelenir.
+    </small>
+</div>

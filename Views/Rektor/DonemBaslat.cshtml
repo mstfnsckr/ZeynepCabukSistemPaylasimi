@@ -1,0 +1,115 @@
+@using dersprogramolusturucu.Models
+@{
+    ViewData["Title"] = "Dönem Başlat";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">📅 Yeni Akademik Dönem Başlat</h4>
+                </div>
+                <div class="card-body">
+                    @if (ViewBag.Error != null)
+                    {
+                        <div class="alert alert-danger">
+                            @ViewBag.Error
+                        </div>
+                    }
+
+                    @if (ViewBag.MevcutDonem != null)
+                    {
+                        <div class="alert alert-warning">
+                            <h6>⚠️ Mevcut Dönem Bulundu</h6>
+                            <p><strong>@ViewBag.MevcutDonem.Aciklama</strong> dönemi zaten mevcut.</p>
+                            <p>Bu dönemi devam ettirmek mi yoksa yeni bir dönem başlatmak mı istiyorsunuz?</p>
+                            
+                            <div class="d-flex gap-2">
+                                <form method="post" class="d-inline">
+                                    <input type="hidden" name="donemYil" value="@ViewBag.DonemYil" />
+                                    <input type="hidden" name="donem" value="@ViewBag.Donem" />
+                                    <input type="hidden" name="aciklama" value="@ViewBag.Aciklama" />
+                                    <input type="hidden" name="mevcutDonemiDevamEttir" value="true" />
+                                    <button type="submit" class="btn btn-warning">Mevcut Dönemi Devam Ettir</button>
+                                </form>
+                                <form method="post" class="d-inline">
+                                    <input type="hidden" name="donemYil" value="@ViewBag.DonemYil" />
+                                    <input type="hidden" name="donem" value="@ViewBag.Donem" />
+                                    <input type="hidden" name="aciklama" value="@ViewBag.Aciklama" />
+                                    <input type="hidden" name="mevcutDonemiDevamEttir" value="false" />
+                                    <button type="submit" class="btn btn-success">Yeni Dönem Başlat</button>
+                                </form>
+                            </div>
+                        </div>
+                    }
+
+                    @if (ViewBag.MevcutDonem == null)
+                    {
+                        <form method="post">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="donemYil" class="form-label">Akademik Yıl</label>
+                                        <input type="number" class="form-control" id="donemYil" name="donemYil" 
+                                               min="2020" max="2030" value="@DateTime.Now.Year" required>
+                                        <div class="form-text">Örnek: 2024</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="donem" class="form-label">Dönem</label>
+                                        <select class="form-select" id="donem" name="donem" required>
+                                            <option value="0">Güz Dönemi</option>
+                                            <option value="1">Bahar Dönemi</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="aciklama" class="form-label">Dönem Açıklaması (İsteğe Bağlı)</label>
+                                <input type="text" class="form-control" id="aciklama" name="aciklama" 
+                                       placeholder="Örnek: 2024 Güz Dönemi">
+                                <div class="form-text">Boş bırakılırsa otomatik olarak oluşturulur.</div>
+                            </div>
+
+                            <div class="alert alert-info">
+                                <h6>ℹ️ Önemli Bilgiler:</h6>
+                                <ul class="mb-0">
+                                    <li>Yeni dönem başlatıldığında, mevcut aktif dönem otomatik olarak bitirilecektir.</li>
+                                    <li>Sadece bir dönem aktif olabilir.</li>
+                                    <li>Aktif dönem olmadan fakülte adminleri ders açamaz ve bölüm adminleri program oluşturamaz.</li>
+                                </ul>
+                            </div>
+
+                            <div class="d-flex justify-content-between">
+                                <a href="@Url.Action("Index")" class="btn btn-secondary">İptal</a>
+                                <button type="submit" class="btn btn-success">Dönemi Başlat</button>
+                            </div>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Yıl ve döneme göre otomatik açıklama oluştur
+    document.getElementById('donemYil').addEventListener('change', updateAciklama);
+    document.getElementById('donem').addEventListener('change', updateAciklama);
+
+    function updateAciklama() {
+        const yil = document.getElementById('donemYil').value;
+        const donem = document.getElementById('donem').value;
+        const donemAdi = donem === '0' ? 'Güz' : 'Bahar';
+        
+        if (yil && donem !== '') {
+            document.getElementById('aciklama').placeholder = `${yil} ${donemAdi} Dönemi`;
+        }
+    }
+
+    // Sayfa yüklendiğinde bir kez çalıştır
+    updateAciklama();
+</script>

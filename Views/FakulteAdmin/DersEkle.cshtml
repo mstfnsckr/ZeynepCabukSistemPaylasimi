@@ -1,0 +1,118 @@
+@using dersprogramolusturucu.Models
+@model Ders
+@{
+    ViewData["Title"] = "Yeni Ders Ekle";
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4>Yeni Ders Ekle</h4>
+                </div>
+                <div class="card-body">
+                    @if (ViewBag.Error != null)
+                    {
+                        <div class="alert alert-danger">
+                            @ViewBag.Error
+                        </div>
+                    }
+                    
+                    <form method="post">
+                        <div class="mb-3">
+                            <label for="Ad" class="form-label">Ders Adı</label>
+                            <input type="text" class="form-control" id="Ad" name="Ad" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="Kredi" class="form-label">Kredi</label>
+                            <input type="number" class="form-control" id="Kredi" name="Kredi" min="1" max="10" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="TeorikSaat" class="form-label">Haftalık Ders Saati</label>
+                            <input type="number" class="form-control" id="TeorikSaat" name="TeorikSaat" min="1" max="10" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="OgrenciSayisi" class="form-label">Öğrenci Sayısı</label>
+                            <input type="number" class="form-control" id="OgrenciSayisi" name="OgrenciSayisi" min="1" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="SinifSeviyesi" class="form-label">Sınıf Seviyesi</label>
+                            <select class="form-control" id="SinifSeviyesi" name="SinifSeviyesi" required>
+                                <option value="">Seçin</option>
+                                <option value="1">1. Sınıf</option>
+                                <option value="2">2. Sınıf</option>
+                                <option value="3">3. Sınıf</option>
+                                <option value="4">4. Sınıf</option>
+                                <option value="5">YL (Yüksek Lisans)</option>
+                                <option value="6">DR (Doktora)</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="OgretimTuru" class="form-label">Öğretim Türü</label>
+                            <select class="form-control" id="OgretimTuru" name="OgretimTuru" required>
+                                <option value="">Seçin</option>
+                                <option value="0">Normal Öğretim</option>
+                                <option value="1">İkinci Öğretim</option>
+                                <option value="2">NÖ ve İÖ (Her İkisi)</option>
+                            </select>
+                            <div id="ogretimHelp" class="form-text">YL ve DR için öğretim türü ayrımı yoktur.</div>
+                        </div>
+                        <div class="mb-3 form-check">
+                            <input class="form-check-input" type="checkbox" value="true" id="Secmeli" name="Secmeli">
+                            <label class="form-check-label" for="Secmeli">
+                                Seçmeli Ders
+                            </label>
+                            <div class="form-text">İşaretlenirse bu ders seçmeli ders olarak kaydedilir. Seçmeli dersler programda aynı saatte çakışma yaratmaz.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="BolumId" class="form-label">Bölüm</label>
+                            <select class="form-control" id="BolumId" name="BolumId" required>
+                                <option value="">Bölüm Seçin</option>
+                                @foreach (var bolum in (ViewBag.Bolumler as List<Bolum>) ?? new List<Bolum>())
+                                {
+                                    <option value="@bolum.Id">@bolum.Ad</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <a href="@Url.Action("Dersler")" class="btn btn-secondary">Geri Dön</a>
+                            <button type="submit" class="btn btn-primary">Ders Ekle</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        const seviyeSel = document.getElementById('SinifSeviyesi');
+        const ogretimSel = document.getElementById('OgretimTuru');
+        const help = document.getElementById('ogretimHelp');
+
+        function updateOgretimBySeviye() {
+            const val = seviyeSel.value;
+            const isGrad = (val === '5' || val === '6'); // YL or DR
+
+            // Hide/disable Her_Ikisi option when grad
+            const herIkisi = ogretimSel.querySelector('option[value="2"]');
+            if (herIkisi) herIkisi.disabled = isGrad;
+
+            if (isGrad) {
+                // Force Normal and disable the select
+                ogretimSel.value = '0';
+                ogretimSel.disabled = true;
+                help.style.display = 'block';
+            } else {
+                ogretimSel.disabled = false;
+                help.style.display = 'block';
+            }
+        }
+
+        seviyeSel.addEventListener('change', updateOgretimBySeviye);
+        // Initialize on load (in case of validation errors returning to form)
+        updateOgretimBySeviye();
+    })();
+</script>

@@ -1,0 +1,51 @@
+@{
+    ViewData["Title"] = "Aktif Dönem Bulunamadı";
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card border-warning">
+                <div class="card-header bg-warning text-dark">
+                    <h4 class="mb-0">⚠️ Aktif Dönem Bulunamadı</h4>
+                </div>
+                <div class="card-body text-center py-5">
+                    <div class="mb-4">
+                        <i class="fas fa-calendar-times fa-5x text-muted mb-3"></i>
+                        <h5 class="text-muted">Şu anda aktif dönem bulunmamaktadır</h5>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <h6 class="mb-2">📋 Yapılması Gerekenler:</h6>
+                        <ul class="mb-0 text-start">
+                            <li>Rektör tarafından yeni bir akademik dönem başlatılması gerekiyor</li>
+                            <li>Aktif dönem olmadan ders programı oluşturulamaz</li>
+                            <li>Lütfen rektör ile iletişime geçin</li>
+                        </ul>
+                    </div>
+
+                    <div class="mt-4">
+                        <p class="text-muted mb-3">
+                            Aktif dönem başlatıldıktan sonra bu sayfayı yenileyin.
+                        </p>
+                        <button onclick="window.location.reload()" class="btn btn-primary me-2">
+                            🔄 Sayfayı Yenile
+                        </button>
+                        <form method="post" action="@Url.Action("Logout", "Account")" class="d-inline">
+                            <button type="submit" class="btn btn-outline-secondary">
+                                🚪 Çıkış Yap
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Auto-refresh every 30 seconds to check for active semester
+    setTimeout(function() {
+        window.location.reload();
+    }, 30000);
+</script>

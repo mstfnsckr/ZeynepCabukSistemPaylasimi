@@ -1,0 +1,80 @@
+@using dersprogramolusturucu.Models
+@model List<Kullanici>
+@{
+    ViewData["Title"] = "Bölüm Adminleri";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Bölüm Adminleri</h2>
+                <div>
+                    <a href="@Url.Action("Index")" class="btn btn-secondary me-2">Ana Sayfa</a>
+                    <form method="post" action="@Url.Action("Logout")" class="d-inline">
+                        <button type="submit" class="btn btn-outline-danger">Çıkış Yap</button>
+                    </form>
+                </div>
+            </div>
+
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show">
+                    @TempData["Success"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Bölüm Adminleri</h5>
+                    <a href="@Url.Action("BolumAdminiEkle")" class="btn btn-primary">Yeni Bölüm Admini Ekle</a>
+                </div>
+                <div class="card-body">
+                    @if (Model.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Ad Soyad</th>
+                                        <th>E-posta</th>
+                                        <th>Kullanıcı Adı</th>
+                                        <th>Bölüm</th>
+                                        <th>İşlemler</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var admin in Model)
+                                    {
+                                        <tr>
+                                            <td>@admin.Id</td>
+                                            <td>@admin.AdSoyad</td>
+                                            <td>@admin.Eposta</td>
+                                            <td>@admin.KullaniciAdi</td>
+                                            <td>@admin.Bolum?.Ad</td>
+                                            <td>
+                                                <form method="post" action="@Url.Action("BolumAdminiSil", new { id = admin.Id })" 
+                                                      class="d-inline" onsubmit="return confirm('Bu bölüm adminini silmek istediğinizden emin misiniz?')">
+                                                    <button type="submit" class="btn btn-sm btn-danger">Sil</button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-4">
+                            <p class="text-muted">Henüz bölüm admini eklenmemiş.</p>
+                            <a href="@Url.Action("BolumAdminiEkle")" class="btn btn-primary">İlk Bölüm Adminini Ekle</a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

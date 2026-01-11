@@ -1,0 +1,19 @@
+@{
+    ViewData["Title"] = "Yönlendiriliyor...";
+}
+
+<div class="container mt-4">
+    <div class="text-center">
+        <div class="spinner-border" role="status">
+            <span class="visually-hidden">Yükleniyor...</span>
+        </div>
+        <p class="mt-3">Öğretim elemanı seçim sayfasına yönlendiriliyorsunuz...</p>
+    </div>
+</div>
+
+<script>
+// This page should never be seen as Index redirects to Teachers
+setTimeout(() => {
+    window.location.href = '@Url.Action("Teachers", new { bolumId = ViewContext.HttpContext.User.FindFirst("BolumId")?.Value })';
+}, 1000);
+</script>

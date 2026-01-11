@@ -1,0 +1,57 @@
+@using dersprogramolusturucu.Models
+@{
+    ViewData["Title"] = "Yeni Fakülte Admini Ekle";
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4>Yeni Fakülte Admini Ekle</h4>
+                </div>
+                <div class="card-body">
+                    @if (ViewBag.Error != null)
+                    {
+                        <div class="alert alert-danger">
+                            @ViewBag.Error
+                        </div>
+                    }
+                    
+                    <form method="post">
+                        <div class="mb-3">
+                            <label for="adSoyad" class="form-label">Ad Soyad</label>
+                            <input type="text" class="form-control" id="adSoyad" name="adSoyad" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="eposta" class="form-label">E-posta</label>
+                            <input type="email" class="form-control" id="eposta" name="eposta" pattern="[a-zA-Z0-9._%+-]+@@kku\.edu\.tr" title="E-posta adresi @@kku.edu.tr ile bitmelidir" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="kullaniciAdi" class="form-label">Kullanıcı Adı</label>
+                            <input type="text" class="form-control" id="kullaniciAdi" name="kullaniciAdi" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="sifre" class="form-label">Şifre</label>
+                            <input type="password" class="form-control" id="sifre" name="sifre" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="fakulteId" class="form-label">Fakülte</label>
+                            <select class="form-control" id="fakulteId" name="fakulteId" required>
+                                <option value="">Fakülte Seçin</option>
+                                @foreach (var fakulte in (ViewBag.Fakulteler as List<FakultE>) ?? new List<FakultE>())
+                                {
+                                    <option value="@fakulte.Id">@fakulte.Ad</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <a href="@Url.Action("FakulteAdminleri")" class="btn btn-secondary">Geri Dön</a>
+                            <button type="submit" class="btn btn-primary">Fakülte Admini Ekle</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

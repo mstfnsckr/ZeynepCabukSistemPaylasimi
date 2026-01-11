@@ -1,0 +1,185 @@
+is_global = true
+build_property.TargetFramework = net9.0
+build_property.TargetFramework = net9.0
+build_property.TargetPlatformMinVersion = 
+build_property.TargetPlatformMinVersion = 
+build_property.UsingMicrosoftNETSdkWeb = true
+build_property.UsingMicrosoftNETSdkWeb = true
+build_property.ProjectTypeGuids = 
+build_property.ProjectTypeGuids = 
+build_property.InvariantGlobalization = 
+build_property.InvariantGlobalization = 
+build_property.PlatformNeutralAssembly = 
+build_property.PlatformNeutralAssembly = 
+build_property.EnforceExtendedAnalyzerRules = 
+build_property.EnforceExtendedAnalyzerRules = 
+build_property._SupportedPlatformList = Linux,macOS,Windows
+build_property._SupportedPlatformList = Linux,macOS,Windows
+build_property.RootNamespace = dersprogramolusturucu
+build_property.RootNamespace = dersprogramolusturucu
+build_property.ProjectDir = /Users/mstfnsckr/Desktop/dersprogramolusturucu/
+build_property.EnableComHosting = 
+build_property.EnableGeneratedComInterfaceComImportInterop = 
+build_property.RazorLangVersion = 9.0
+build_property.SupportLocalizedComponentNames = 
+build_property.GenerateRazorMetadataSourceChecksumAttributes = true
+build_property.MSBuildProjectDirectory = /Users/mstfnsckr/Desktop/dersprogramolusturucu
+build_property._RazorSourceGeneratorDebug = 
+build_property.EffectiveAnalysisLevelStyle = 9.0
+build_property.EnableCodeStyleSeverity = 
+
+[/Users/mstfnsckr/Desktop/dersprogramolusturucu/Views/Account/Login.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQWNjb3VudC9Mb2dpbi5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/mstfnsckr/Desktop/dersprogramolusturucu/Views/BolumAdmin/Courses.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQm9sdW1BZG1pbi9Db3Vyc2VzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/mstfnsckr/Desktop/dersprogramolusturucu/Views/BolumAdmin/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQm9sdW1BZG1pbi9JbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/mstfnsckr/Desktop/dersprogramolusturucu/Views/BolumAdmin/NoActiveSemester.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQm9sdW1BZG1pbi9Ob0FjdGl2ZVNlbWVzdGVyLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/mstfnsckr/Desktop/dersprogramolusturucu/Views/BolumAdmin/Plan.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQm9sdW1BZG1pbi9QbGFuLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/mstfnsckr/Desktop/dersprogramolusturucu/Views/BolumAdmin/Teachers.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQm9sdW1BZG1pbi9UZWFjaGVycy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/mstfnsckr/Desktop/dersprogramolusturucu/Views/BolumAdmin/_DepartmentSchedulePartial.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQm9sdW1BZG1pbi9fRGVwYXJ0bWVudFNjaGVkdWxlUGFydGlhbC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/mstfnsckr/Desktop/dersprogramolusturucu/Views/FakulteAdmin/BlokEkle.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvRmFrdWx0ZUFkbWluL0Jsb2tFa2xlLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/mstfnsckr/Desktop/dersprogramolusturucu/Views/FakulteAdmin/Bloklar.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvRmFrdWx0ZUFkbWluL0Jsb2tsYXIuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/mstfnsckr/Desktop/dersprogramolusturucu/Views/FakulteAdmin/BolumAdminiEkle.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvRmFrdWx0ZUFkbWluL0JvbHVtQWRtaW5pRWtsZS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/mstfnsckr/Desktop/dersprogramolusturucu/Views/FakulteAdmin/BolumAdminleri.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvRmFrdWx0ZUFkbWluL0JvbHVtQWRtaW5sZXJpLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/mstfnsckr/Desktop/dersprogramolusturucu/Views/FakulteAdmin/BolumEkle.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvRmFrdWx0ZUFkbWluL0JvbHVtRWtsZS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/mstfnsckr/Desktop/dersprogramolusturucu/Views/FakulteAdmin/Bolumler.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvRmFrdWx0ZUFkbWluL0JvbHVtbGVyLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/mstfnsckr/Desktop/dersprogramolusturucu/Views/FakulteAdmin/DersAcimiEkle.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvRmFrdWx0ZUFkbWluL0RlcnNBY2ltaUVrbGUuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/mstfnsckr/Desktop/dersprogramolusturucu/Views/FakulteAdmin/DersAcimlari.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvRmFrdWx0ZUFkbWluL0RlcnNBY2ltbGFyaS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/mstfnsckr/Desktop/dersprogramolusturucu/Views/FakulteAdmin/DersEkle.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvRmFrdWx0ZUFkbWluL0RlcnNFa2xlLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/mstfnsckr/Desktop/dersprogramolusturucu/Views/FakulteAdmin/DersGuncelle.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvRmFrdWx0ZUFkbWluL0RlcnNHdW5jZWxsZS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/mstfnsckr/Desktop/dersprogramolusturucu/Views/FakulteAdmin/Dersler.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvRmFrdWx0ZUFkbWluL0RlcnNsZXIuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/mstfnsckr/Desktop/dersprogramolusturucu/Views/FakulteAdmin/DerslikEkle.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvRmFrdWx0ZUFkbWluL0RlcnNsaWtFa2xlLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/mstfnsckr/Desktop/dersprogramolusturucu/Views/FakulteAdmin/DerslikGuncelle.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvRmFrdWx0ZUFkbWluL0RlcnNsaWtHdW5jZWxsZS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/mstfnsckr/Desktop/dersprogramolusturucu/Views/FakulteAdmin/Derslikler.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvRmFrdWx0ZUFkbWluL0RlcnNsaWtsZXIuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/mstfnsckr/Desktop/dersprogramolusturucu/Views/FakulteAdmin/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvRmFrdWx0ZUFkbWluL0luZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/mstfnsckr/Desktop/dersprogramolusturucu/Views/FakulteAdmin/OgretimElemaniEkle.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvRmFrdWx0ZUFkbWluL09ncmV0aW1FbGVtYW5pRWtsZS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/mstfnsckr/Desktop/dersprogramolusturucu/Views/FakulteAdmin/OgretimElemanlari.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvRmFrdWx0ZUFkbWluL09ncmV0aW1FbGVtYW5sYXJpLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/mstfnsckr/Desktop/dersprogramolusturucu/Views/FakulteAdmin/PasifBolumler.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvRmFrdWx0ZUFkbWluL1Bhc2lmQm9sdW1sZXIuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/mstfnsckr/Desktop/dersprogramolusturucu/Views/FakulteAdmin/PasifDersler.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvRmFrdWx0ZUFkbWluL1Bhc2lmRGVyc2xlci5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/mstfnsckr/Desktop/dersprogramolusturucu/Views/FakulteAdmin/PasifDerslikler.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvRmFrdWx0ZUFkbWluL1Bhc2lmRGVyc2xpa2xlci5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/mstfnsckr/Desktop/dersprogramolusturucu/Views/FakulteAdmin/PasifOgretimElemanlari.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvRmFrdWx0ZUFkbWluL1Bhc2lmT2dyZXRpbUVsZW1hbmxhcmkuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/mstfnsckr/Desktop/dersprogramolusturucu/Views/Rektor/DonemBaslat.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvUmVrdG9yL0RvbmVtQmFzbGF0LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/mstfnsckr/Desktop/dersprogramolusturucu/Views/Rektor/DonemGecmisi.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvUmVrdG9yL0RvbmVtR2VjbWlzaS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/mstfnsckr/Desktop/dersprogramolusturucu/Views/Rektor/FakulteAdminiEkle.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvUmVrdG9yL0Zha3VsdGVBZG1pbmlFa2xlLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/mstfnsckr/Desktop/dersprogramolusturucu/Views/Rektor/FakulteAdminleri.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvUmVrdG9yL0Zha3VsdGVBZG1pbmxlcmkuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/mstfnsckr/Desktop/dersprogramolusturucu/Views/Rektor/FakulteEkle.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvUmVrdG9yL0Zha3VsdGVFa2xlLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/mstfnsckr/Desktop/dersprogramolusturucu/Views/Rektor/FakulteGuncelle.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvUmVrdG9yL0Zha3VsdGVHdW5jZWxsZS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/mstfnsckr/Desktop/dersprogramolusturucu/Views/Rektor/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvUmVrdG9yL0luZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/mstfnsckr/Desktop/dersprogramolusturucu/Views/Rektor/PasifFakulteler.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvUmVrdG9yL1Bhc2lmRmFrdWx0ZWxlci5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/mstfnsckr/Desktop/dersprogramolusturucu/Views/Shared/_Layout.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvU2hhcmVkL19MYXlvdXQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/mstfnsckr/Desktop/dersprogramolusturucu/Views/Shared/_ViewImports.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvU2hhcmVkL19WaWV3SW1wb3J0cy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/mstfnsckr/Desktop/dersprogramolusturucu/Views/_ViewStart.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvX1ZpZXdTdGFydC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 

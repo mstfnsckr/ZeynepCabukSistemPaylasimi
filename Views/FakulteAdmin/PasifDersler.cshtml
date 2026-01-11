@@ -1,0 +1,81 @@
+@using dersprogramolusturucu.Models
+@model List<Ders>
+@{
+    ViewData["Title"] = "Pasif Dersler";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Pasif Dersler</h2>
+                <div>
+                    <a href="@Url.Action("Dersler")" class="btn btn-secondary me-2">Aktif Dersler</a>
+                    <form method="post" action="@Url.Action("Logout")" class="d-inline">
+                        <button type="submit" class="btn btn-outline-danger">Çıkış Yap</button>
+                    </form>
+                </div>
+            </div>
+
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show">
+                    @TempData["Success"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show">
+                    @TempData["Error"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Pasif Dersler</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Ders Adı</th>
+                                        <th>Bölüm</th>
+                                        <th>İşlemler</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var ders in Model)
+                                    {
+                                        <tr>
+                                            <td>@ders.Id</td>
+                                            <td>@ders.Ad</td>
+                                            <td>@ders.Bolum?.Ad</td>
+                                            <td>
+                                                <form method="post" action="@Url.Action("DersAktifEt", new { id = ders.Id })" class="d-inline">
+                                                    <button type="submit" class="btn btn-sm btn-success">Aktif Et</button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-4">
+                            <p class="text-muted">Pasif ders bulunmuyor.</p>
+                            <a href="@Url.Action("Dersler")" class="btn btn-primary">Aktif Derslere Dön</a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

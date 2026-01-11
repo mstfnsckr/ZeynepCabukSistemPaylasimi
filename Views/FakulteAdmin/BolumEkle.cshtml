@@ -1,0 +1,30 @@
+@using dersprogramolusturucu.Models
+@model Bolum
+@{
+    ViewData["Title"] = "Yeni Bölüm Ekle";
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4>Yeni Bölüm Ekle</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        <div class="mb-3">
+                            <label for="Ad" class="form-label">Bölüm Adı</label>
+                            <input type="text" class="form-control" id="Ad" name="Ad" placeholder="Bilgisayar Mühendisliği..." required>
+                            <span asp-validation-for="Ad" class="text-danger"></span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <a href="@Url.Action("Bolumler")" class="btn btn-secondary">Geri Dön</a>
+                            <button type="submit" class="btn btn-primary">Bölüm Ekle</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

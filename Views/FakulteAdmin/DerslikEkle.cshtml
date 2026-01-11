@@ -1,0 +1,73 @@
+@using dersprogramolusturucu.Models
+@model Derslik
+@{
+    ViewData["Title"] = "Yeni Derslik Ekle";
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4>Yeni Derslik Ekle</h4>
+                </div>
+                <div class="card-body">
+                    @if (ViewBag.Error != null)
+                    {
+                        <div class="alert alert-danger">
+                            @ViewBag.Error
+                        </div>
+                    }
+                    
+                    <form method="post">
+                        <div class="mb-3">
+                            <label for="Ad" class="form-label">Derslik Adı</label>
+                            <input type="text" class="form-control" id="Ad" name="Ad" placeholder="A-101, B-25..." required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="Kapasite" class="form-label">Kapasite</label>
+                            <input type="number" class="form-control" id="Kapasite" name="Kapasite" min="1" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="BlokId" class="form-label">Blok</label>
+                            <select class="form-control" id="BlokId" name="BlokId" required>
+                                <option value="">Blok Seçin</option>
+                                @foreach (var blok in (ViewBag.Bloklar as List<Blok>) ?? new List<Blok>())
+                                {
+                                    <option value="@blok.Id">@blok.Kod</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Derslik Özellikleri</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="ozellikler" value="0" id="ozellik0">
+                                <label class="form-check-label" for="ozellik0">Akıllı Tahta</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="ozellikler" value="1" id="ozellik1">
+                                <label class="form-check-label" for="ozellik1">Projeksiyon</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="ozellikler" value="2" id="ozellik2">
+                                <label class="form-check-label" for="ozellik2">İnternet</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="ozellikler" value="3" id="ozellik3">
+                                <label class="form-check-label" for="ozellik3">HDMI</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="ozellikler" value="4" id="ozellik4">
+                                <label class="form-check-label" for="ozellik4">Bilgisayar Bağlantısı</label>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <a href="@Url.Action("Derslikler")" class="btn btn-secondary">Geri Dön</a>
+                            <button type="submit" class="btn btn-primary">Derslik Ekle</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

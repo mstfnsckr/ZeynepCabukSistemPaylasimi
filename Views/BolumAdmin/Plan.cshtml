@@ -1,0 +1,451 @@
+@model dersprogramolusturucu.Models.DersAcimi
+@using dersprogramolusturucu.Models
+@{
+    ViewData["Title"] = "Planlama";
+    var zamanlar = ViewBag.Zamanlar as List<ZamanDilim>;
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3>@Model.Ders!.Ad - Ders Programı Planlama</h3>
+            <p class="text-muted">
+                @Model.Ders!.Bolum!.FakultE!.Ad - @Model.Ders!.Bolum!.Ad<br>
+                @{ 
+                    string seviyeLabel;
+                    if (Model.Ders!.SinifSeviyesi == SinifSeviyesi.YL) seviyeLabel = "YL";
+                    else if (Model.Ders!.SinifSeviyesi == SinifSeviyesi.DR) seviyeLabel = "DR";
+                    else
+                    {
+                        var turEtiket = Model.Ders!.OgretimTuru == OgretimTuru.Normal ? "(Normal Öğretim)" : "(İkinci Öğretim)";
+                        seviyeLabel = $"{(int)Model.Ders!.SinifSeviyesi}. sınıf {turEtiket}";
+                    }
+                }
+                @Model.OgretimElemani!.AdSoyad • @seviyeLabel
+                <br>
+                Öğrenci Sayısı: @Model.Ders!.OgrenciSayisi • Haftalık Teorik Saat: @Model.Ders!.TeorikSaat
+            </p>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <button type="button" class="btn btn-outline-primary" onclick="showDepartmentScheduleModal()">
+                <i class="fas fa-calendar-alt"></i> Genel Program
+            </button>
+            <form method="post" action="@Url.Action("Logout")" class="d-inline">
+                <button type="submit" class="btn btn-outline-danger">Çıkış Yap</button>
+            </form>
+        </div>
+    </div>
+
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="@Url.Action("Teachers", new { bolumId = Model.Ders!.BolumId, yil = Model.DonemYil, donem = Model.Donem })">Öğretim Elemanları</a></li>
+            <li class="breadcrumb-item"><a href="@Url.Action("Courses", new { ogretimElemaniId = Model.OgretimElemaniId, yil = Model.DonemYil, donem = Model.Donem })">@Model.OgretimElemani!.AdSoyad - Dersler</a></li>
+            <li class="breadcrumb-item active" aria-current="page">@Model.Ders!.Ad - Planlama</li>
+        </ol>
+    </nav>
+
+    <div class="alert alert-info">
+        <i class="fas fa-info-circle"></i> Önce "Uygun Derslikleri Getir" butonuna tıklayın, sonra derslik seçip "Uygunluk Kontrolü" yapın. Yeşil hücreler uygun saatleri gösterir.
+    </div>
+
+    <div class="row">
+        <div class="col-md-9">
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle" id="grid-@Model.Id">
+                    <thead>
+                    <tr>
+                        <th>Saat/Gün</th>
+                        <th>Pazartesi</th>
+                        <th>Salı</th>
+                        <th>Çarşamba</th>
+                        <th>Perşembe</th>
+                        <th>Cuma</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @{
+                        var saatGruplari = zamanlar!.GroupBy(z => z.Baslangic).OrderBy(g => g.Key).ToList();
+                    }
+                    @foreach (var grup in saatGruplari)
+                    {
+                        <tr>
+                            <td><strong>@grup.Key.ToString("HH:mm")-@grup.Key.AddMinutes(45).ToString("HH:mm")</strong></td>
+                            @for (int gun = 1; gun <= 5; gun++)
+                            {
+                                var cell = grup.FirstOrDefault(z => z.Gun == (DayOfWeek)gun);
+                                if (cell != null)
+                                {
+                                    <td id="cell-@Model.Id-@cell.Id">
+                                        <input type="checkbox" class="slot-checkbox" data-acim="@Model.Id" data-zaman="@cell.Id" />
+                                    </td>
+                                }
+                                else
+                                {
+                                    <td></td>
+                                }
+                            }
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Derslik Seçimi</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">Derslik Seç</label>
+                        <select class="form-select" id="room-@Model.Id">
+                            <option value="">Önce derslikleri getirin</option>
+                        </select>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-outline-primary" onclick="loadRooms(@Model.Id)">
+                            <i class="fas fa-search"></i> Uygun Derslikleri Getir
+                        </button>
+                        <button class="btn btn-outline-secondary" onclick="loadAvailability(@Model.Id)">
+                            <i class="fas fa-check-circle"></i> Uygunluk Kontrolü
+                        </button>
+                        <button class="btn btn-success" onclick="saveSelection(@Model.Id)">
+                            <i class="fas fa-save"></i> Seçimi Kaydet
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex gap-2 mt-4">
+        <a class="btn btn-secondary" href="@Url.Action("Courses", new { ogretimElemaniId = Model.OgretimElemaniId, yil = Model.DonemYil, donem = Model.Donem })">
+            <i class="fas fa-arrow-left"></i> Geri
+        </a>
+        <button class="btn btn-primary" onclick="generatePdfs(@Model.Ders!.Bolum!.Id, @Model.DonemYil, '@Model.Donem')">
+            <i class="fas fa-file-pdf"></i> PDF Oluştur
+        </button>
+    </div>
+</div>
+
+<!-- Modal for classroom feature importance -->
+<div class="modal fade" id="featureImportanceModal" tabindex="-1" aria-labelledby="featureImportanceModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="featureImportanceModalLabel">Derslik Özellikleri</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Derslik seçimi yaparken hangi özellikler önemli?</p>
+                <div class="alert alert-info">
+                    <small>
+                        <strong>Hiçbiri seçilmezse:</strong> Sadece kapasite kontrolü yapılır.<br>
+                        <strong>Özellik seçilirse:</strong> Seçilen özelliklere sahip derslikler listelenir.
+                    </small>
+                </div>
+                
+                <div class="row">
+                    <div class="col-12">
+                        <label class="form-label fw-bold">Derslik Özellikleri:</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" value="0" id="feature_AkilliTahta">
+                            <label class="form-check-label" for="feature_AkilliTahta">
+                                <i class="fas fa-chalkboard"></i> Akıllı Tahta
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" value="1" id="feature_Projeksiyon">
+                            <label class="form-check-label" for="feature_Projeksiyon">
+                                <i class="fas fa-video"></i> Projeksiyon
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" value="2" id="feature_Internet">
+                            <label class="form-check-label" for="feature_Internet">
+                                <i class="fas fa-wifi"></i> Internet
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" value="3" id="feature_HDMI">
+                            <label class="form-check-label" for="feature_HDMI">
+                                <i class="fas fa-plug"></i> HDMI
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" value="4" id="feature_BilgisayarBaglantisi">
+                            <label class="form-check-label" for="feature_BilgisayarBaglantisi">
+                                <i class="fas fa-desktop"></i> Bilgisayar Bağlantısı
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" onclick="loadRoomsWithSelectedFeatures(currentAcimId, [])" data-bs-dismiss="modal">
+                    <i class="fas fa-times"></i> Özellik Önemli Değil
+                </button>
+                <button type="button" class="btn btn-primary" onclick="loadRoomsWithSelectedFeatures(currentAcimId, getSelectedFeatures())" data-bs-dismiss="modal">
+                    <i class="fas fa-check"></i> Seçili Özelliklerle Getir
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal for Department Schedule -->
+<div class="modal fade" id="departmentScheduleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header bg-light">
+                <h5 class="modal-title">
+                    <i class="fas fa-calendar-alt text-primary"></i> @Model.Ders!.Bolum!.Ad - Genel Ders Programı
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="departmentScheduleContent">
+                <div class="text-center py-5">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Yükleniyor...</span>
+                    </div>
+                    <p class="mt-2 text-muted">Program yükleniyor...</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentAcimId = null;
+
+function loadRooms(acimId) {
+    currentAcimId = acimId;
+    // Show modal to ask about feature importance
+    const modal = new bootstrap.Modal(document.getElementById('featureImportanceModal'));
+    modal.show();
+}
+
+function getSelectedFeatures() {
+    const checkboxes = document.querySelectorAll('#featureImportanceModal input[type="checkbox"]:checked');
+    return Array.from(checkboxes).map(cb => parseInt(cb.value));
+}
+
+function getFeatureNames(featureIds) {
+    const featureNames = {
+        0: 'Akıllı Tahta',
+        1: 'Projeksiyon', 
+        2: 'Internet',
+        3: 'HDMI',
+        4: 'Bilgisayar Bağlantısı'
+    };
+    return featureIds.map(id => featureNames[id]).join(', ');
+}
+
+function loadRoomsWithSelectedFeatures(acimId, selectedFeatures) {
+    let url = `/BolumAdmin/GetSuitableRooms?dersAcimiId=${acimId}`;
+    
+    // Add selected features as query parameters
+    if (selectedFeatures && selectedFeatures.length > 0) {
+        const featureParams = selectedFeatures.map(f => `secilenOzellikler=${f}`).join('&');
+        url += `&${featureParams}`;
+    }
+    
+    fetch(url)
+        .then(r => r.json())
+        .then(list => {
+            const sel = document.getElementById(`room-${acimId}`);
+            sel.innerHTML = '<option value="">Derslik Seçin</option>';
+            
+            if (list.length === 0) {
+                const opt = document.createElement('option');
+                opt.value = '';
+                opt.text = selectedFeatures.length > 0 
+                    ? 'Seçilen özelliklere sahip derslik bulunamadı' 
+                    : 'Uygun derslik bulunamadı';
+                opt.disabled = true;
+                sel.appendChild(opt);
+            } else {
+                list.forEach(r => {
+                    const opt = document.createElement('option');
+                    opt.value = r.id;
+                    opt.text = `${r.ad} (${r.blok}) - Kapasite: ${r.kapasite}`;
+                    sel.appendChild(opt);
+                });
+            }
+            
+            // Show success message
+            let message;
+            if (selectedFeatures.length > 0) {
+                const featureText = getFeatureNames(selectedFeatures);
+                message = `${list.length} adet derslik bulundu (${featureText} özellikli).`;
+            } else {
+                message = `${list.length} adet derslik bulundu (özellik kontrolü yapılmadı).`;
+            }
+            
+            // Create temporary success alert
+            const alertDiv = document.createElement('div');
+            alertDiv.className = 'alert alert-success alert-dismissible fade show mt-2';
+            alertDiv.innerHTML = `
+                <i class="fas fa-check-circle"></i> ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            const cardBody = document.querySelector('.card-body');
+            cardBody.insertBefore(alertDiv, cardBody.firstChild);
+            
+            // Auto-dismiss after 4 seconds
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    alertDiv.remove();
+                }
+            }, 4000);
+        })
+        .catch(err => {
+            alert('Derslik listesi alınamadı: ' + err.message);
+        });
+}
+
+function loadAvailability(acimId) {
+    const sel = document.getElementById(`room-${acimId}`);
+    const roomId = sel.value;
+    if (!roomId) {
+        alert('Önce derslik seçin.');
+        return;
+    }
+
+    const table = document.getElementById(`grid-${acimId}`);
+    const checkboxes = table.querySelectorAll('.slot-checkbox');
+    
+    // Reset all checkboxes
+    checkboxes.forEach(cb => {
+        cb.disabled = false;
+        cb.parentElement.style.backgroundColor = '';
+        const label = cb.parentElement.querySelector('.conflict-label');
+        if (label) label.remove();
+        const delBtn = cb.parentElement.querySelector('.conflict-delete');
+        if (delBtn) delBtn.remove();
+    });
+
+    fetch(`/BolumAdmin/GetAvailability?dersAcimiId=${acimId}&derslikId=${roomId}`)
+        .then(r => r.json())
+        .then(data => {
+            checkboxes.forEach(cb => {
+                const zamanDilimId = parseInt(cb.getAttribute('data-zaman'));
+                const slot = data.find(x => x.zamanDilimId === zamanDilimId);
+                if (slot) {
+                    const uygun = slot.uygun;
+                    cb.disabled = !uygun;
+                    const td = cb.parentElement;
+                    td.style.backgroundColor = uygun ? '#d4edda' : '#f8d7da';
+                    
+                    if (!uygun && slot.etiket) {
+                        const label = document.createElement('div');
+                        label.className = 'conflict-label';
+                        label.style.fontSize = '0.75rem';
+                        label.style.color = '#721c24';
+                        label.style.marginTop = '4px';
+                        label.textContent = slot.etiket;
+                        td.appendChild(label);
+                        
+                        if (slot.kayitId) {
+                            const delBtn = document.createElement('button');
+                            delBtn.type = 'button';
+                            delBtn.className = 'btn btn-sm btn-outline-danger conflict-delete';
+                            delBtn.style.marginTop = '4px';
+                            delBtn.textContent = 'Sil';
+                            delBtn.onclick = () => {
+                                fetch('/BolumAdmin/DeleteReservation', {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({ programKaydiId: slot.kayitId })
+                                }).then(r => r.json()).then(_ => {
+                                    loadAvailability(acimId);
+                                });
+                            };
+                            td.appendChild(delBtn);
+                        }
+                    }
+                }
+            });
+        })
+        .catch(err => {
+            alert('Uygunluk kontrolü başarısız: ' + err.message);
+        });
+}
+
+function saveSelection(acimId) {
+    const table = document.getElementById(`grid-${acimId}`);
+    const sel = document.getElementById(`room-${acimId}`);
+    const roomId = sel.value;
+    
+    if (!roomId) {
+        alert('Önce derslik seçiniz.');
+        return;
+    }
+
+    const selected = Array.from(table.querySelectorAll('.slot-checkbox'))
+        .filter(cb => cb.checked && !cb.disabled)
+        .map(cb => parseInt(cb.getAttribute('data-zaman')));
+
+    if (selected.length === 0) {
+        alert('En az bir zaman dilimi seçiniz.');
+        return;
+    }
+
+    fetch('/BolumAdmin/SaveSelection', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+            dersAcimiId: acimId, 
+            derslikId: parseInt(roomId), 
+            zamanDilimIds: selected 
+        })
+    }).then(r => {
+        if (!r.ok) return r.json().then(err => { throw err; });
+        return r.json();
+    }).then(res => {
+        alert(`Kaydedildi! Eklenen: ${res.added}, Kalan saat: ${res.remaining}`);
+        // Clear selections
+        table.querySelectorAll('.slot-checkbox').forEach(cb => cb.checked = false);
+        // Otomatik olarak uygunluk kontrolünü yeniden çalıştır
+        loadAvailability(acimId);
+    }).catch(err => {
+        alert('Kaydetme başarısız: ' + (err.message || 'Bilinmeyen hata'));
+    });
+}
+
+function generatePdfs(bolumId, yil, donem) {
+    const url = `/BolumAdmin/GenerateDepartmentPdfs?bolumId=${bolumId}&yil=${yil}&donem=${donem}`;
+    const a = document.createElement('a');
+    a.href = url;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => a.remove(), 1000);
+}
+
+function showDepartmentScheduleModal() {
+    const modal = new bootstrap.Modal(document.getElementById('departmentScheduleModal'));
+    modal.show();
+    
+    const contentDiv = document.getElementById('departmentScheduleContent');
+    
+    fetch(`/BolumAdmin/GetDepartmentSchedulePartial?bolumId=@Model.Ders!.BolumId`)
+        .then(response => {
+            if (!response.ok) throw new Error('Program yüklenirken hata oluştu');
+            return response.text();
+        })
+        .then(html => {
+            contentDiv.innerHTML = html;
+        })
+        .catch(err => {
+            contentDiv.innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle"></i> ${err.message}
+                </div>`;
+        });
+}
+</script>

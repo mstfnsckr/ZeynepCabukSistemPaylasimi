@@ -1,0 +1,240 @@
+@using dersprogramolusturucu.Models
+@{
+    ViewData["Title"] = "Rektör Paneli";
+    var aktifDonem = ViewBag.AktifDonem as AktifDonem;
+    var fakulteler = ViewBag.Fakulteler as List<FakultE>;
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Rektör Paneli</h2>
+                <div>
+                    <a href="@Url.Action("FakulteAdminleri")" class="btn btn-info me-2">Fakülte Adminleri</a>
+                    <a href="@Url.Action("DonemGecmisi")" class="btn btn-secondary me-2">Dönem Geçmişi</a>
+                    <form method="post" action="@Url.Action("Logout")" class="d-inline">
+                        <button type="submit" class="btn btn-outline-danger">Çıkış Yap</button>
+                    </form>
+                </div>
+            </div>
+
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show">
+                    @TempData["Success"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show">
+                    @TempData["Error"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            @if (TempData["Warning"] != null)
+            {
+                <div class="alert alert-warning alert-dismissible fade show">
+                    @TempData["Warning"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            <!-- Aktif Dönem Yönetimi -->
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">📅 Akademik Dönem Yönetimi</h5>
+                    @if (aktifDonem == null)
+                    {
+                        <a href="@Url.Action("DonemBaslat")" class="btn btn-success">Dönem Başlat</a>
+                    }
+                </div>
+                <div class="card-body">
+                    @if (aktifDonem != null)
+                    {
+                        <div class="row">
+                            <div class="col-md-8">
+                                <h6 class="text-success">🟢 Aktif Dönem</h6>
+                                <p class="mb-1"><strong>@aktifDonem.Aciklama</strong></p>
+                                <p class="text-muted mb-0">
+                                    Başlangıç: @aktifDonem.BaslangicTarihi.ToString("dd.MM.yyyy HH:mm")
+                                </p>
+                            </div>
+                            <div class="col-md-4 text-end">
+                                <a href="@Url.Action("DonemBaslat")" class="btn btn-warning me-2">Yeni Dönem Başlat</a>
+                                <form method="post" action="@Url.Action("DonemBitir")" class="d-inline" 
+                                      onsubmit="return confirm('Aktif dönemi bitirmek istediğinizden emin misiniz?')">
+                                    <button type="submit" class="btn btn-danger">Dönemi Bitir</button>
+                                </form>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-3">
+                            <p class="text-muted mb-3">🔴 Şu anda aktif dönem bulunmamaktadır.</p>
+                            <p class="text-warning mb-3">
+                                <strong>Uyarı:</strong> Aktif dönem olmadan fakülte adminleri ders açamaz ve bölüm adminleri program oluşturamaz.
+                            </p>
+                            <a href="@Url.Action("DonemBaslat")" class="btn btn-success btn-lg">Dönem Başlat</a>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Fakülteler</h5>
+                    <div>
+                        <a href="@Url.Action("PasifFakulteler")" class="btn btn-outline-secondary me-2">Pasif Fakülteler</a>
+                        <a href="@Url.Action("FakulteEkle")" class="btn btn-primary">Yeni Fakülte Ekle</a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    @if (fakulteler != null && fakulteler.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Fakülte Adı</th>
+                                        <th>İşlemler</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var fakulte in fakulteler)
+                                    {
+                                        <tr>
+                                            <td>@fakulte.Id</td>
+                                            <td>@fakulte.Ad</td>
+                                            <td>
+                                                <a href="@Url.Action("FakulteGuncelle", new { id = fakulte.Id })" 
+                                                   class="btn btn-sm btn-warning">Düzenle</a>
+                                                <button type="button" class="btn btn-sm btn-danger" 
+                                                        onclick="showFakulteDeleteModal(@fakulte.Id, '@fakulte.Ad')">Sil</button>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-4">
+                            <p class="text-muted">Henüz fakülte eklenmemiş.</p>
+                            <a href="@Url.Action("FakulteEkle")" class="btn btn-primary">İlk Fakülteyi Ekle</a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Fakülte Silme Modal -->
+<div class="modal fade" id="fakulteDeleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title">Fakülte Silme İşlemi</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body pt-2">
+                <p class="text-muted mb-4">Seçilen Fakülte: <strong id="fakulteAdSpan" class="text-dark"></strong></p>
+                
+                <!-- Yükleniyor Durumu -->
+                <div id="loadingState" class="text-center py-3">
+                    <div class="spinner-border text-primary" role="status"></div>
+                    <p class="mt-2 small text-muted">Veri durumu kontrol ediliyor...</p>
+                </div>
+
+                <!-- Veri Yok Durumu -->
+                <div id="noDataState" class="d-none text-center py-2">
+                    <div class="mb-3 text-success display-4" style="font-size: 3rem;">✓</div>
+                    <p class="fw-bold mb-1">Bu fakülteye ait kayıtlı veri bulunmuyor.</p>
+                    <p class="text-muted small">Fakülteyi doğrudan silebilirsiniz.</p>
+                </div>
+
+                <!-- Veri Var Durumu -->
+                <div id="hasDataState" class="d-none">
+                    <div class="alert alert-warning">
+                        <strong>Dikkat!</strong> Bu fakülte altında Bölümler, Derslikler veya Kullanıcılar var.
+                    </div>
+
+                    <div class="p-3 bg-light rounded border border-danger bg-opacity-10">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="silIliskiliVerilerCheck">
+                            <label class="form-check-label fw-bold text-danger" for="silIliskiliVerilerCheck">
+                                Fakülteyi ve TÜM verilerini kalıcı olarak sil
+                            </label>
+                        </div>
+                        <div class="mt-2 small text-muted ps-4">
+                            İşaretlemezseniz fakülte silinmez, sadece <strong>Pasif</strong> duruma alınır.
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                <button type="button" class="btn btn-primary" id="btnIslem" onclick="submitFakulteDelete()" disabled>İşlemi Uygula</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let deleteFakulteId = 0;
+    
+    function showFakulteDeleteModal(id, ad) {
+        deleteFakulteId = id;
+        document.getElementById('fakulteAdSpan').textContent = ad;
+        
+        // UI Sıfırla
+        document.getElementById('loadingState').classList.remove('d-none');
+        document.getElementById('noDataState').classList.add('d-none');
+        document.getElementById('hasDataState').classList.add('d-none');
+        document.getElementById('silIliskiliVerilerCheck').checked = false;
+        document.getElementById('btnIslem').disabled = true;
+        document.getElementById('btnIslem').textContent = "İşlemi Uygula";
+        document.getElementById('btnIslem').className = "btn btn-primary";
+
+        new bootstrap.Modal(document.getElementById('fakulteDeleteModal')).show();
+
+        // Veri durumunu kontrol et
+        fetch('@Url.Action("GetFakulteSilmeDurumu")?id=' + id)
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('loadingState').classList.add('d-none');
+                document.getElementById('btnIslem').disabled = false;
+                
+                if (data.hasData) {
+                    document.getElementById('hasDataState').classList.remove('d-none');
+                    // Buton rengi ve metni varsayılan kalabilir (Pasife Al / Sil seçimine göre backend halleder)
+                } else {
+                    document.getElementById('noDataState').classList.remove('d-none');
+                    document.getElementById('btnIslem').textContent = "Sil";
+                    document.getElementById('btnIslem').className = "btn btn-danger";
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                alert("Veri durumu kontrol edilirken bir hata oluştu.");
+            });
+    }
+
+    function submitFakulteDelete() {
+        const isChecked = document.getElementById('silIliskiliVerilerCheck').checked;
+        const form = document.createElement('form');
+        form.method = 'post';
+        form.action = '@Url.Action("FakulteSil")';
+        form.innerHTML = `<input type="hidden" name="id" value="${deleteFakulteId}">
+                          <input type="hidden" name="silIliskiliVeriler" value="${isChecked}">`;
+        document.body.appendChild(form);
+        form.submit();
+    }
+</script>
